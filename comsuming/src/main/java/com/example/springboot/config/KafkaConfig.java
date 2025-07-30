@@ -13,6 +13,7 @@ import org.springframework.kafka.core.*;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.kafka.config.TopicBuilder;
+import org.springframework.core.task.SimpleAsyncTaskExecutor;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +27,8 @@ public class KafkaConfig {
 
     @Value("${spring.kafka.consumer.group-id}")
     private String groupId;
+
+    
 
     @Bean
     public ConsumerFactory<String, String> consumerFactory() {
@@ -47,13 +50,18 @@ public class KafkaConfig {
         ConcurrentKafkaListenerContainerFactory<String, String> factory = 
             new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
-        
-        // Configure concurrency - number of consumer threads (10 consumers)
+        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("kafka-consumer-");
+        executor.setVirtualThreads(true);
+
+        // Configure concurrency - number of consumer threads (2 consumers)
         factory.setConcurrency(2);
         
+        // Configure virtual thread task executor for consumer processing        
         // Configure acknowledgment mode
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.MANUAL_IMMEDIATE);
         
+        factory.getContainerProperties()
+               .setListenerTaskExecutor(executor);
         // Configure error handling
         factory.setCommonErrorHandler(new org.springframework.kafka.listener.DefaultErrorHandler());
         
