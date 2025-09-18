@@ -56,7 +56,7 @@ public class KafkaProducerService {
         
         try {
             // Wait for all replies with a timeout of 30 seconds
-            boolean allReceived = allRepliesReceived.await(30, TimeUnit.SECONDS);
+            boolean allReceived = allRepliesReceived.await(60, TimeUnit.SECONDS);
             long endTime = System.currentTimeMillis();
             long totalTime = endTime - startTime;
             
